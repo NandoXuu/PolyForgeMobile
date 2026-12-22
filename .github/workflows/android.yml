@@ -1,5 +1,5 @@
 
-name: PolyForge Mobile Android Build
+name: PolyForge Mobile - Android ARM64 Build
 
 on:
   workflow_dispatch:
@@ -7,42 +7,89 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: polyforge-android-build
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
 
     steps:
-      - name: Checkout
+      # 1. Baixar o código-fonte
+      - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Configurar Java
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
+      # 3. Configurar Android SDK
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
+      # 4. Instalar SDK, NDK e CMake
       - name: Install Android dependencies
         run: |
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
-          sdkmanager "ndk;27.2.12479018"
-          sdkmanager "cmake;3.22.1"
+          sdkmanager --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
 
+          yes | sdkmanager --licenses || true
+
+      # 5. Configurar Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle --no-daemon :app:assembleDebug
+      # 6. Verificar ambiente
+      - name: Check build environment
+        run: |
+          java -version
+          gradle --version
+          adb version
+          ls "$ANDROID_HOME/ndk"
 
-      - name: Upload APK
+      # 7. Compilar APK
+      - name: Build Debug APK
+        run: |
+          gradle --no-daemon \
+            --stacktrace \
+            :app:assembleDebug
+
+      # 8. Verificar APK
+      - name: Verify APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "APK não encontrado!"
+            exit 1
+          fi
+
+          echo "APK gerado com sucesso:"
+          ls -lh "$APK"
+
+      # 9. Publicar APK como artefato
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PolyForgeMobile-debug
+          name: PolyForgeMobile-Android-ARM64-Debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
 
