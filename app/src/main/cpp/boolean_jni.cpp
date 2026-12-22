@@ -30,7 +30,7 @@ static bool readMesh(JNIEnv* env, jfloatArray vertices, jintArray indices, MeshG
     }
     // Merge coincident boundary vertices where possible. Manifold still validates
     // watertightness and orientation; this is not a repair of arbitrary open meshes.
-    out = out.Merge(1e-6f);
+    out.Merge();
     return true;
 }
 
