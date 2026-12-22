@@ -67,7 +67,7 @@ class Scene {
         }
     }
 
-    fun setEditMode(mode:String) {
+    fun changeEditMode(mode:String) {
         editMode=mode
         selectedVertices.clear(); selectedEdges.clear(); selectedFaces.clear()
     }

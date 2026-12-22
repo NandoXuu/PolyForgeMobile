@@ -34,7 +34,7 @@ class MainActivity:Activity() {
         side.addView(ScrollView(this).apply{addView(hierarchy)},LinearLayout.LayoutParams(150,0,1f))
         side.addView(label("EDIT MODE",12f,Color.LTGRAY))
         listOf("OBJECT","VERTEX","EDGE","FACE").forEach { mode ->
-            side.addView(action(mode){scene.setEditMode(mode);status.text="Modo: $mode • toque no viewport para selecionar";viewport.requestRender()})
+            side.addView(action(mode){scene.changeEditMode(mode);status.text="Modo: $mode • toque no viewport para selecionar";viewport.requestRender()})
         }
         listOf("Select All","Inverter","Conectados","Loop","Anel","Por ângulo","Ocultar","Revelar").forEach { c->
             side.addView(action(c){
