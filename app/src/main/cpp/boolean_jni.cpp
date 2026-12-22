@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <exception>
 #include "manifold/manifold.h"
-#include "manifold/mesh.h"
+
 
 using manifold::Manifold;
 using manifold::MeshGL;
