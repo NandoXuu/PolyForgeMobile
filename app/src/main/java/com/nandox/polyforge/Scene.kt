@@ -240,7 +240,7 @@ class Viewport(context:android.content.Context,val scene:Scene):GLSurfaceView(co
     init { setEGLContextClientVersion(2);setRenderer(this);renderMode=RENDERMODE_CONTINUOUSLY }
     override fun onSurfaceCreated(gl:GL10?,config:EGLConfig?) {
         GLES20.glClearColor(.105f,.12f,.15f,1f);GLES20.glEnable(GLES20.GL_DEPTH_TEST)
-        val vs="attribute vec3 aPos; uniform mat4 uMvp; void main(){gl_Position=uMvp*vec4(aPos,1.0);}"
+        val vs="attribute vec3 aPos; uniform mat4 uMvp; uniform float uPointSize; void main(){gl_Position=uMvp*vec4(aPos,1.0);gl_PointSize=uPointSize;}"
         val fs="precision mediump float; uniform vec4 uColor; void main(){gl_FragColor=uColor;}"
         val v=shader(GLES20.GL_VERTEX_SHADER,vs);val f=shader(GLES20.GL_FRAGMENT_SHADER,fs)
         program=GLES20.glCreateProgram();GLES20.glAttachShader(program,v);GLES20.glAttachShader(program,f);GLES20.glLinkProgram(program)
@@ -298,7 +298,7 @@ class Viewport(context:android.content.Context,val scene:Scene):GLSurfaceView(co
             GLES20.glUniform4fv(GLES20.glGetUniformLocation(program,"uColor"),1,color,0)
             GLES20.glEnableVertexAttribArray(loc)
             GLES20.glVertexAttribPointer(loc,3,GLES20.GL_FLOAT,false,0,b)
-            if(pointSize!=null)GLES20.glPointSize(pointSize)
+            GLES20.glUniform1f(GLES20.glGetUniformLocation(program,"uPointSize"),pointSize ?: 1f)
             GLES20.glDrawArrays(primitive,0,count)
             GLES20.glDisableVertexAttribArray(loc)
         }
